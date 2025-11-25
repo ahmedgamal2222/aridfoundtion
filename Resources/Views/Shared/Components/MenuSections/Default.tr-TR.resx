@@ -1,0 +1,40 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <data name="MENU_VIEW_ALL" xml:space="preserve">
+    <value>Tümünü Gör</value>
+  </data>
+  <data name="MENU_MORE_ITEMS" xml:space="preserve">
+    <value>Daha Fazla Öğe</value>
+  </data>
+  <data name="MENU_VIEW_SECTION" xml:space="preserve">
+    <value>Bölümü Gör</value>
+  </data>
+  <data name="MENU_NO_CONTENT" xml:space="preserve">
+    <value>İçerik Yok</value>
+  </data>
+  <data name="MENU_SECTIONS" xml:space="preserve">
+    <value>Bölümler</value>
+  </data>
+  <data name="MENU_ALL_SECTIONS" xml:space="preserve">
+    <value>Tüm Bölümler</value>
+  </data>
+  <data name="MENU_VIEW_MORE" xml:space="preserve">
+    <value>Daha Fazla Gör</value>
+  </data>
+  <data name="MENU_NO_SECTIONS" xml:space="preserve">
+    <value>Mevcut Bölüm Yok</value>
+  </data>
+</root>

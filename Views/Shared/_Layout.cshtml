@@ -1,0 +1,349 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.Mvc.Localization
+@using ARID.Models
+
+@inject IViewLocalizer Localizer
+@inject SignInManager<User> SignInManager
+
+@{
+    var currentCulture = System.Globalization.CultureInfo.CurrentCulture.Name;
+    var isRTL = currentCulture.StartsWith("ar");
+    var isAdmin = User.IsInRole("Admin");
+}
+
+<!DOCTYPE html>
+<html lang="@currentCulture" dir="@(isRTL ? "rtl" : "ltr")">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - @Localizer["APP_TITLE"]</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+    <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />
+
+    @if (isRTL)
+    {
+        <link rel="stylesheet" href="~/css/rtl.css" asp-append-version="true" />
+    }
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/x-icon" href="~/favicon.ico">
+
+    @await RenderSectionAsync("Styles", required: false)
+</head>
+<body class="@(isRTL ? "rtl-mode" : "") @(isAdmin ? "admin-layout" : "")">
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-dark custom-purple-bg fixed-top">
+        <div class="container">
+            <!-- Brand -->
+            <a class="navbar-brand d-flex align-items-center gap-2" asp-controller="Home" asp-action="Index">
+                <img src="~/logos.png" alt="Logo" class="logo-img">
+                <span class="brand-text">@Localizer["APPTITLE"]</span>
+            </a>
+
+            <!-- Mobile Toggle -->
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarMain">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <!-- Navigation Items -->
+            <div class="collapse navbar-collapse" id="navbarMain">
+                <!-- Left Side - Main Menu -->
+                <ul class="navbar-nav @(isRTL ? "ms-auto" : "me-auto")">
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Index" ? "active" : "")"
+                           asp-controller="Home" asp-action="Index">
+                            <i class="bi bi-house"></i> @Localizer["NAVHOME"]
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "About" ? "active" : "")"
+                           asp-controller="Home" asp-action="About">
+                            <i class="bi bi-info-circle"></i> @Localizer["NAV_ABOUT"]
+                        </a>
+                    </li>
+  @*                   <li class="nav-item">
+                        <a class="nav-link @(ViewContext.RouteData.Values["Action"]?.ToString() == "Contact" ? "active" : "")"
+                           asp-controller="Home" asp-action="Contact">
+                            <i class="bi bi-envelope"></i> @Localizer["NAV_CONTACT"]
+                        </a>
+                    </li> *@
+
+                    <!-- Dynamic Menu Sections -->
+                    @await Component.InvokeAsync("MenuSections")
+                </ul>
+
+                <!-- Right Side - User & Language -->
+                <ul class="navbar-nav">
+                    <!-- Language Selector -->
+                    @await Component.InvokeAsync("LanguageSelector")
+
+                    <!-- Authentication Section -->
+          @if (SignInManager.IsSignedIn(User))
+{
+    <!-- Admin or User Logged In -->
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            <i class="bi bi-person-circle me-1"></i>
+            <span class="user-name">@User.Identity.Name</span>
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end">
+            @if (isAdmin)
+            {
+                <li>
+                    <a class="dropdown-item" asp-controller="Admin" asp-action="Index">
+                                            <i class="bi bi-speedometer2"></i> @Localizer["NAV_ADMIN"]
+                    </a>
+                </li>
+                <li><hr class="dropdown-divider" /></li>
+            }
+            <li>
+                <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                    @Html.AntiForgeryToken()
+                    <button type="submit" class="dropdown-item text-danger">
+                        <i class="bi bi-box-arrow-right"></i> @Localizer["Logout"]
+                    </button>
+                </form>
+            </li>
+        </ul>
+    </li>
+}
+else
+{
+    <!-- Guest -->
+    <li class="nav-item">
+        <a class="nav-link" asp-controller="Account" asp-action="Login">
+            <i class="bi bi-speedometer2"></i> @Localizer["Login to Admin panel"]
+        </a>
+    </li>
+
+                    }
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Notification Messages -->
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show notification-alert" role="alert">
+                <i class="bi bi-check-circle-fill me-2"></i> @TempData["Success"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (TempData["Error"] != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show notification-alert" role="alert">
+                <i class="bi bi-exclamation-circle-fill me-2"></i> @TempData["Error"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (TempData["Warning"] != null)
+        {
+            <div class="alert alert-warning alert-dismissible fade show notification-alert" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2"></i> @TempData["Warning"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+        @if (TempData["Info"] != null)
+        {
+            <div class="alert alert-info alert-dismissible fade show notification-alert" role="alert">
+                <i class="bi bi-info-circle-fill me-2"></i> @TempData["Info"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <!-- Page Content -->
+        @RenderBody()
+    </main>
+
+    <!-- Footer -->
+    <footer class="custom-purple-bg text-white">
+        <div class="container">
+            <!-- Footer Sections -->
+            <div class="row footer-sections">
+                @await Component.InvokeAsync("FooterSections")
+            </div>
+
+            <!-- Footer Bottom -->
+            <div class="footer-bottom">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <p class="mb-0">
+                            &copy; @DateTime.Now.Year @Localizer["APP_TITLE"].
+                            @Localizer["FOOTER_COPYRIGHT"]
+                        </p>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="footer-links d-flex @(isRTL ? "justify-content-start" : "justify-content-end") gap-4">
+                            <!-- Language Selector in Footer -->
+                            @await Component.InvokeAsync("LanguageSelector", new { variant = "footer" })
+
+                            <!-- Additional Footer Links -->
+                            <a href="#" class="footer-link">
+                                <i class="bi bi-shield-check"></i> @Localizer["FOOTER_PRIVACY"]
+                            </a>
+                            <a href="#" class="footer-link">
+                                <i class="bi bi-file-text"></i> @Localizer["FOOTER_TERMS"]
+                            </a>
+                            <a asp-controller="Home" asp-action="Contact" class="footer-link">
+                                <i class="bi bi-headset"></i> @Localizer["FOOTER_SUPPORT"]
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Back to Top Button -->
+    <button type="button" class="btn btn-purple btn-back-to-top" id="backToTop">
+        <i class="bi bi-arrow-up"></i>
+    </button>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    <!-- jQuery for AJAX and Validation -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.3/jquery.validate.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+    <!-- Global JavaScript -->
+    <script>
+        // Back to top functionality
+        document.addEventListener('DOMContentLoaded', function() {
+            const backToTopButton = document.getElementById('backToTop');
+
+            window.addEventListener('scroll', function() {
+                if (window.pageYOffset > 300) {
+                    backToTopButton.style.display = 'block';
+                } else {
+                    backToTopButton.style.display = 'none';
+                }
+            });
+
+            backToTopButton.addEventListener('click', function() {
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            });
+
+            // Auto-dismiss alerts after 5 seconds
+            const alerts = document.querySelectorAll('.alert');
+            alerts.forEach(alert => {
+                setTimeout(() => {
+                    const bsAlert = new bootstrap.Alert(alert);
+                    bsAlert.close();
+                }, 5000);
+            });
+
+            // Add active class to current page in navigation
+            const currentPath = window.location.pathname;
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => {
+                if (link.getAttribute('href') === currentPath) {
+                    link.classList.add('active');
+                }
+            });
+        });
+
+        // Language switching
+           // Language switching
+        // Language switching - إصدار مبسط وموثوق
+        function switchLanguage(langCode) {
+            console.log('Switching to language:', langCode);
+
+            // محاولة استخدام الطريقة التقليدية أولاً (الأكثر موثوقية)
+            switchLanguageTraditional(langCode);
+        }
+
+        // الطريقة التقليدية باستخدام Form
+        function switchLanguageTraditional(langCode) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '/SetLanguage';
+
+            const cultureInput = document.createElement('input');
+            cultureInput.name = 'culture';
+            cultureInput.value = langCode;
+            form.appendChild(cultureInput);
+
+            const returnUrlInput = document.createElement('input');
+            returnUrlInput.name = 'returnUrl';
+            returnUrlInput.value = window.location.pathname + window.location.search;
+            form.appendChild(returnUrlInput);
+
+            // إضافة token للحماية
+            const token = document.querySelector('input[name="__RequestVerificationToken"]');
+            if (token) {
+                const tokenClone = token.cloneNode();
+                tokenClone.name = '__RequestVerificationToken';
+                form.appendChild(tokenClone);
+            }
+
+            document.body.appendChild(form);
+            form.submit();
+        }
+
+        // طريقة بديلة باستخدام الرابط المباشر (GET)
+        function switchLanguageSimple(langCode) {
+            window.location.href = '/Localization/SetLanguage?culture=' + langCode + '&returnUrl=' + encodeURIComponent(window.location.pathname);
+        }
+
+        // Notification system
+        function showNotification(message, type = 'info') {
+            const alertClass = {
+                'success': 'alert-success',
+                'error': 'alert-danger',
+                'warning': 'alert-warning',
+                'info': 'alert-info'
+            }[type] || 'alert-info';
+
+            const icon = {
+                'success': 'bi-check-circle-fill',
+                'error': 'bi-exclamation-circle-fill',
+                'warning': 'bi-exclamation-triangle-fill',
+                'info': 'bi-info-circle-fill'
+            }[type] || 'bi-info-circle-fill';
+
+            const alertHtml = `
+                <div class="alert ${alertClass} alert-dismissible fade show notification-alert" role="alert">
+                    <i class="bi ${icon} me-2"></i> ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                </div>
+            `;
+
+            // إضافة الإشعار في بداية المحتوى الرئيسي
+            const mainContent = document.querySelector('.main-content');
+            if (mainContent) {
+                mainContent.insertAdjacentHTML('afterbegin', alertHtml);
+            }
+
+            // إزالة تلقائية بعد 5 ثوانٍ
+            setTimeout(() => {
+                const alert = document.querySelector('.notification-alert');
+                if (alert) {
+                    const bsAlert = new bootstrap.Alert(alert);
+                    bsAlert.close();
+                }
+            }, 5000);
+        }
+    </script>
+    <form id="antiForgeryForm" style="display:none;">
+        @Html.AntiForgeryToken()
+    </form>
+
+</body>
+</html>

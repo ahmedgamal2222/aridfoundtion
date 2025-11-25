@@ -1,0 +1,240 @@
+﻿@using ARID.Models
+@using ARID_Foundation_MVC.Services
+@model SectionDto
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
+
+@{
+    ViewData["Title"] = $"Contents - {Model.Name}";
+    var isRTL = Context.Items["IsRTL"] as bool? ?? false;
+}
+
+<div class="admin-container">
+    <div class="admin-header">
+        <div class="header-content">
+            <h1 class="admin-title">
+                <i class="bi bi-file-text"></i> @Model.Name - Contents
+            </h1>
+            <p class="admin-subtitle">Manage section contents and media</p>
+        </div>
+        <div class="header-actions">
+            <a asp-action="CreateContent" asp-route-sectionId="@Model.Id" class="btn btn-purple-glow">
+                <i class="bi bi-plus-circle"></i> Add New Content
+            </a>
+            <a asp-action="Sections" class="btn btn-outline-secondary">
+                <i class="bi bi-arrow-left"></i> Back to Sections
+            </a>
+        </div>
+    </div>
+
+    <!-- Section Info -->
+    <div class="info-card">
+        <div class="row">
+            <div class="col-md-6">
+                <div class="info-item">
+                    <strong>Section Name:</strong> @Model.Name
+                </div>
+                <div class="info-item">
+                    <strong>Display Order:</strong> @Model.Indx
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="info-item">
+                    <strong>View Type:</strong> <span class="badge bg-info">@Model.ViewType</span>
+                </div>
+                <div class="info-item">
+                    <strong>Total Contents:</strong> <span class="badge bg-purple">@(Model.Contents?.Count ?? 0)</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Contents List -->
+    <div class="table-card">
+        @if (Model.Contents?.Any() == true)
+        {
+            <div class="table-responsive">
+                <table class="table table-hover contents-table">
+                    <thead>
+                        <tr>
+                            <th>Subject</th>
+                            <th>Description</th>
+                            <th>Image</th>
+                            <th>Order</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var content in Model.Contents.OrderBy(c => c.Order))
+                        {
+                            <tr>
+                                <td>
+                                    <div class="content-subject">
+                                        <strong>@content.Subject</strong>
+                                        @if (!string.IsNullOrEmpty(content.Url))
+                                        {
+                                            <a href="@content.Url" target="_blank" class="ms-2" title="Open Link">
+                                                <i class="bi bi-box-arrow-up-right"></i>
+                                            </a>
+                                        }
+                                    </div>
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(content.Description))
+                                    {
+                                        <span class="content-description" title="@content.Description">
+                                            @(content.Description.Length > 50 ? content.Description.Substring(0, 50) + "..." : content.Description)
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">No description</span>
+                                    }
+                                </td>
+                                <td>
+                                    @if (!string.IsNullOrEmpty(content.Image))
+                                    {
+                                        <img src="@content.Image" alt="Content Image" class="content-thumbnail" />
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">No image</span>
+                                    }
+                                </td>
+                                <td>
+                                    <span class="order-badge">@content.Order</span>
+                                </td>
+                                <td>
+                                    @if (content.IsActive)
+                                    {
+                                        <span class="badge bg-success">Active</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-secondary">Inactive</span>
+                                    }
+                                </td>
+                                <td>
+                                    <small class="text-muted">@content.CreatedAt.ToString("MMM dd, yyyy")</small>
+                                </td>
+                                <td>
+                                    <div class="action-buttons">
+                                        <a asp-action="EditContent" asp-route-id="@content.Id"
+                                           class="btn btn-sm btn-outline-warning" title="Edit Content">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <form asp-action="DeleteContent" method="post" class="d-inline">
+                                            <input type="hidden" name="id" value="@content.Id" />
+                                            <input type="hidden" name="sectionId" value="@Model.Id" />
+                                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                    title="Delete Content"
+                                                    onclick="return confirm('Are you sure you want to delete this content?')">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="bi bi-file-text"></i>
+                </div>
+                <h3>No Contents Found</h3>
+                <p>This section doesn't have any content yet.</p>
+                <a asp-action="CreateContent" asp-route-sectionId="@Model.Id" class="btn btn-purple-glow">
+                    <i class="bi bi-plus-circle"></i> Add First Content
+                </a>
+            </div>
+        }
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .info-card {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #6f42c1;
+        }
+
+        .info-item {
+            margin-bottom: 10px;
+            font-size: 0.95rem;
+        }
+
+        .content-subject {
+            display: flex;
+            align-items: center;
+        }
+
+        .content-description {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .content-thumbnail {
+            width: 50px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 5px;
+            border: 1px solid #dee2e6;
+        }
+
+        .order-badge {
+            background: #6f42c1;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .contents-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .contents-table td {
+            vertical-align: middle;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 5px;
+        }
+
+            .action-buttons .btn {
+                padding: 5px 8px;
+                border-radius: 5px;
+            }
+
+        /* Responsive */
+        @@media (max-width: 768px) {
+            .content-subject {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .content-thumbnail {
+                width: 40px;
+                height: 40px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+}

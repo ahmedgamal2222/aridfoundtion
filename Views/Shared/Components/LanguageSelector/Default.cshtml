@@ -1,0 +1,229 @@
+﻿@using Microsoft.AspNetCore.Mvc.Localization
+@using ARID.Models
+
+@inject IViewLocalizer Localizer
+
+@{
+    var supportedLanguages = new List<LanguageDto>
+    {
+        new LanguageDto { Code = "en-US", Name = "English", Flag = "🇺🇸", IsRTL = false },
+        new LanguageDto { Code = "ar", Name = "العربية", Flag = "🇸🇦", IsRTL = true }, 
+        new LanguageDto { Code = "tr-TR", Name = "Türkçe", Flag = "🇹🇷", IsRTL = false }
+    };
+
+    var currentCulture = System.Globalization.CultureInfo.CurrentCulture.Name;
+    var currentLanguage = supportedLanguages.FirstOrDefault(l => l.Code == currentCulture) ?? supportedLanguages.First();
+    var variant = ViewBag.Variant as string ?? "default";
+    var isRTL = currentCulture.StartsWith("ar");
+}
+<style>
+    .footer-dropdown-btn {
+        background: linear-gradient(135deg, #667eea, #764ba2);
+        color: white;
+        font-weight: 600;
+        border-radius: 30px;
+        padding: 6px 16px;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        transition: all 0.3s ease;
+    }
+
+        .footer-dropdown-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(0,0,0,0.25);
+            background: linear-gradient(135deg, #5a67d8, #6f42c1);
+        }
+
+    /* القائمة */
+    .footer-dropdown-menu {
+        border-radius: 15px;
+        padding: 5px 0;
+        min-width: 180px;
+        box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+        transition: all 0.3s ease;
+    }
+
+        /* عنصر القائمة */
+        .footer-dropdown-menu .dropdown-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 16px;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+            .footer-dropdown-menu .dropdown-item:hover {
+                background: #f0f0ff;
+                color: #6f42c1;
+            }
+
+            /* العنصر المختار */
+            .footer-dropdown-menu .dropdown-item.active {
+                font-weight: 600;
+                background: rgba(111, 66, 193, 0.1);
+            }
+
+            /* أيقونة الصح */
+            .footer-dropdown-menu .dropdown-item i {
+                font-size: 0.85rem;
+            }
+
+    .language-selector-text {
+        font-weight: 500;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+    .language-option {
+        padding: 0.25rem 0;
+    }
+
+    .language-name {
+        font-weight: 500;
+    }
+
+    .dropdown-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        font-weight: 600;
+        padding: 0.75rem 1rem;
+    }
+
+    .footer-language-selector .dropdown-toggle {
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        color: white;
+        background: transparent;
+        transition: all 0.3s ease;
+    }
+
+        .footer-language-selector .dropdown-toggle:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+
+    .dropdown-item.active {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .dropdown-item:hover:not(.active) {
+        background: #f8f9fa;
+        color: #333;
+    }
+
+    /* RTL Support */
+    .rtl-mode .language-option {
+        text-align: right;
+    }
+
+    .rtl-mode .language-name {
+        margin-right: 0.5rem;
+        margin-left: 0;
+    }
+
+    .footer-language-selector .dropdown-menu {
+        position: absolute !important;
+        inset: auto auto 0 0 !important;
+        transform: translateY(-100%) !important;
+        z-index: 99999 !important;
+    }
+
+    /* Responsive */
+    @@media (max-width: 768px) {
+        .language-selector-text {
+            font-size: 0.9rem;
+        }
+
+        .footer-language-selector .btn-sm {
+            font-size: 0.8rem;
+            padding: 0.25rem 0.5rem;
+        }
+    }
+ 
+
+</style>
+@if (variant == "footer")
+{
+    <!-- Footer Language Selector -->
+    // <div class="footer-language-selector">
+    //     <div class="dropdown">
+    //         <button class="btn footer-dropdown-btn dropdown-toggle" type="button"
+    //                 data-bs-toggle="dropdown" aria-expanded="false">
+    //             @if (currentLanguage != null)
+    //             {
+    //                 <span>@currentLanguage.Flag @currentLanguage.Name</span>
+    //             }
+    //             else
+    //             {
+    //                 <span>🌐 @Localizer["LANGUAGE_SELECT"]</span>
+    //             }
+    //         </button>
+    //         <ul class="dropdown-menu dropdown-menu-@(isRTL ? "start" : "end") footer-dropdown-menu">
+    //             @foreach (var lang in supportedLanguages)
+    //             {
+    //                 <li>
+    //                     <a class="dropdown-item @(lang.Code == currentLanguage?.Code ? "active" : "")"
+    //                        href="javascript:void(0);" onclick="switchLanguageTraditional('@lang.Code')">
+    //                         <span class="language-option">
+    //                             @lang.Flag
+    //                             <span class="language-name">@lang.Name</span>
+    //                             @if (lang.Code == currentLanguage?.Code)
+    //                             {
+    //                                 <i class="bi bi-check2 text-purple ms-2"></i>
+    //                             }
+    //                         </span>
+    //                     </a>
+    //                 </li>
+    //             }
+    //         </ul>
+    //     </div>
+    // </div>
+}
+else
+{
+    <!-- Navbar Language Selector -->
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="navbarLanguageDropdown"
+           role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            @if (currentLanguage != null)
+            {
+                <span class="language-selector-text">
+                    @currentLanguage.Flag @currentLanguage.Name
+                </span>
+            }
+            else
+            {
+                <span class="language-selector-text">
+                    🌐 @Localizer["LANGUAGE_SELECT"]
+                </span>
+            }
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarLanguageDropdown">
+            <li class="dropdown-header">
+                <i class="bi bi-translate me-2"></i>
+                @Localizer["LANGUAGE_SELECT"]
+            </li>
+            <li><hr class="dropdown-divider"></li>
+            @foreach (var lang in supportedLanguages)
+            {
+                <li>
+                    <a class="dropdown-item @(lang.Code == currentLanguage?.Code ? "active" : "")"
+                       href="javascript:void(0);" onclick="switchLanguageTraditional('@lang.Code')">
+                        <span class="language-option d-flex align-items-center justify-content-between">
+                            <span>
+                                @lang.Flag
+                                <span class="language-name ms-2">@lang.Name</span>
+                            </span>
+                            @if (lang.Code == currentLanguage?.Code)
+                            {
+                                <i class="bi bi-check2 text-purple"></i>
+                            }
+                        </span>
+                    </a>
+                </li>
+            }
+        </ul>
+    </li>
+}
+

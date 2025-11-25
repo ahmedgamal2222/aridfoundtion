@@ -1,0 +1,31 @@
+/* RTL Specific Styles */
+.rtl-mode {
+    text-align: right;
+}
+
+    .rtl-mode .navbar-nav.ms-auto {
+        margin-right: auto !important;
+        margin-left: 0 !important;
+    }
+
+    .rtl-mode .dropdown-menu {
+        text-align: right;
+    }
+
+    .rtl-mode .dropdown-toggle::after {
+        margin-left: 0;
+        margin-right: 0.255em;
+    }
+
+    .rtl-mode .contact-item i {
+        margin-right: 0;
+        margin-left: 1rem;
+    }
+
+    .rtl-mode .feature-item {
+        text-align: right;
+    }
+
+    .rtl-mode .dropdown-item:hover {
+        transform: translateX(-5px);
+    }

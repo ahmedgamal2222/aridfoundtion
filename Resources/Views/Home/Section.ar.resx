@@ -1,0 +1,43 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <data name="BUTTONREADMORE" xml:space="preserve">
+    <value>اقرأ المزيد</value>
+  </data>
+  <data name="FEATURES_TITLE" xml:space="preserve">
+    <value>ميزاتنا</value>
+  </data>
+  <data name="FEATURES_SUBTITLE" xml:space="preserve">
+    <value>اكتشف ما يجعلنا فريدين</value>
+  </data>
+  <data name="FEATURE_FAST_TITLE" xml:space="preserve">
+    <value>سريع وفعال</value>
+  </data>
+  <data name="FEATURE_FAST_DESC" xml:space="preserve">
+    <value>أداء سريع كالبرق مع كفاءة محسنة</value>
+  </data>
+  <data name="FEATURE_SECURE_TITLE" xml:space="preserve">
+    <value>آمن وموثوق</value>
+  </data>
+  <data name="FEATURE_SECURE_DESC" xml:space="preserve">
+    <value>أمان على مستوى المؤسسات مع وقت تشغيل 99.9%</value>
+  </data>
+  <data name="FEATURE_GLOBAL_TITLE" xml:space="preserve">
+    <value>دعم عالمي</value>
+  </data>
+  <data name="FEATURE_GLOBAL_DESC" xml:space="preserve">
+    <value>دعم متعدد اللغات للجمهور العالمي</value>
+  </data>
+</root>

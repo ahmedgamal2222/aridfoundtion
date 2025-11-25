@@ -1,0 +1,337 @@
+﻿@using ARID.Models
+@using ARID_Foundation_MVC.Services
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Microsoft.Extensions.Localization
+
+@inject IViewLocalizer Localizer
+
+@{
+    ViewData["Title"] = Localizer["NAV.ABOUT"];
+    var currentCulture = System.Globalization.CultureInfo.CurrentCulture.Name;
+    var isRTL = currentCulture.StartsWith("ar");
+}
+
+<section class="about-section @(isRTL ? "rtl-mode" : "")">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-lg-6 @(isRTL ? "order-lg-2" : "")">
+                <h1 class="display-4 mb-4 about-title">@Localizer["ABOUT_TITLE"]</h1>
+                <p class="lead about-lead">@Localizer["ABOUT_LEAD"]</p>
+                <p class="about-description">@Localizer["ABOUT_DESCRIPTION"]</p>
+
+                <div class="mt-4">
+                    <div class="d-flex gap-3 features-container">
+                        <div class="feature-badge">
+                            <i class="bi bi-check-circle"></i>
+                            <span>@Localizer["QUALITY_ASSURANCE"]</span>
+                        </div>
+                        <div class="feature-badge">
+                            <i class="bi bi-check-circle"></i>
+                            <span>@Localizer["SUPPORT_24_7"]</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6 @(isRTL ? "order-lg-1" : "")">
+                <img src="~/images/Office.jpeg" alt="@Localizer["ABOUT_TITLE"]" class="img-fluid rounded shadow about-image">
+            </div>
+        </div>
+    </div>
+</section>
+
+<style>
+    /* الأساسيات */
+    .about-section {
+        padding: 80px 0;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 80vh;
+        display: flex;
+        align-items: center;
+    }
+
+    /* النصوص */
+    .about-title {
+        font-weight: 700;
+        color: #2c3e50;
+        line-height: 1.2;
+        margin-bottom: 1.5rem !important;
+    }
+
+    .about-lead {
+        font-size: 1.25rem;
+        color: #34495e;
+        font-weight: 500;
+        margin-bottom: 1.5rem;
+        line-height: 1.6;
+    }
+
+    .about-description {
+        color: #5d6d7e;
+        font-size: 1.1rem;
+        line-height: 1.8;
+        margin-bottom: 2rem;
+    }
+
+    /* الميزات */
+    .features-container {
+        flex-wrap: wrap;
+    }
+
+    .feature-badge {
+        background: white;
+        padding: 12px 20px;
+        border-radius: 50px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        border: 2px solid #e9ecef;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 600;
+        color: #2c3e50;
+    }
+
+        .feature-badge:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+            border-color: #3498db;
+        }
+
+        .feature-badge i {
+            color: #27ae60;
+            font-size: 1.2rem;
+        }
+
+    /* الصورة */
+    .about-image {
+        transition: all 0.3s ease;
+        border: 5px solid white;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+
+        .about-image:hover {
+            transform: scale(1.02);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+        }
+
+    /* دعم RTL للغة العربية */
+    .rtl-mode .about-title,
+    .rtl-mode .about-lead,
+    .rtl-mode .about-description,
+    .rtl-mode .feature-badge {
+        text-align: right;
+        direction: rtl;
+    }
+
+    .rtl-mode .features-container {
+        flex-direction: row-reverse;
+    }
+
+    .rtl-mode .feature-badge {
+        flex-direction: row-reverse;
+    }
+
+        .rtl-mode .feature-badge i {
+            margin-right: 0;
+            margin-left: 10px;
+        }
+
+    .rtl-mode .about-section {
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    /* تحسينات الخطوط للعربية */
+    .rtl-mode {
+        font-family: 'Segoe UI', 'Arabic Typesetting', 'Traditional Arabic', Tahoma, sans-serif;
+    }
+
+        .rtl-mode .about-title {
+            font-family: 'Segoe UI', 'Arabic Typesetting', 'Traditional Arabic', Tahoma, sans-serif;
+            font-weight: 700;
+        }
+
+    /* تحسينات للشاشات الصغيرة */
+    @@media (max-width: 991.98px) {
+        .about-section {
+            padding: 60px 0;
+            text-align: center;
+        }
+
+        .about-title {
+            font-size: 2.5rem;
+        }
+
+        .features-container {
+            justify-content: center;
+        }
+
+        .rtl-mode .about-section {
+            text-align: center;
+        }
+
+        .rtl-mode .features-container {
+            justify-content: center;
+        }
+    }
+
+    @@media (max-width: 767.98px) {
+        .about-title {
+            font-size: 2rem;
+        }
+
+        .about-lead {
+            font-size: 1.1rem;
+        }
+
+        .feature-badge {
+            padding: 10px 16px;
+            font-size: 0.9rem;
+        }
+
+        .rtl-mode .feature-badge {
+            padding: 10px 16px;
+        }
+    }
+
+    @@media (max-width: 575.98px) {
+        .about-section {
+            padding: 40px 0;
+        }
+
+        .about-title {
+            font-size: 1.8rem;
+        }
+
+        .features-container {
+            flex-direction: column;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .feature-badge {
+            width: 100%;
+            max-width: 250px;
+            justify-content: center;
+        }
+
+        .rtl-mode .features-container {
+            flex-direction: column;
+        }
+
+        .rtl-mode .feature-badge {
+            justify-content: center;
+        }
+    }
+
+    /* تحميل متدرج للرسوم المتحركة */
+    .about-title,
+    .about-lead,
+    .about-description,
+    .feature-badge,
+    .about-image {
+        opacity: 0;
+        transform: translateY(30px);
+        animation: fadeInUp 0.8s ease forwards;
+    }
+
+    .about-lead {
+        animation-delay: 0.2s;
+    }
+
+    .about-description {
+        animation-delay: 0.4s;
+    }
+
+    .feature-badge:nth-child(1) {
+        animation-delay: 0.6s;
+    }
+
+    .feature-badge:nth-child(2) {
+        animation-delay: 0.8s;
+    }
+
+    .about-image {
+        animation-delay: 1s;
+    }
+
+    @@keyframes fadeInUp {
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    /* تحسينات الأداء */
+    .about-image {
+        will-change: transform;
+    }
+
+    .feature-badge {
+        will-change: transform;
+    }
+
+    /* تحسينات الوصول */
+    .about-section:focus-within {
+        outline: 2px solid #3498db;
+        outline-offset: 2px;
+    }
+
+    .feature-badge:focus {
+        outline: 2px solid #3498db;
+        outline-offset: 2px;
+    }
+</style>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        // تحسينات التفاعل
+        const featureBadges = document.querySelectorAll('.feature-badge');
+        const aboutImage = document.querySelector('.about-image');
+
+        featureBadges.forEach(badge => {
+            badge.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-5px)';
+            });
+
+            badge.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+
+        if (aboutImage) {
+            aboutImage.addEventListener('mouseenter', function() {
+                this.style.transform = 'scale(1.03)';
+            });
+
+            aboutImage.addEventListener('mouseleave', function() {
+                this.style.transform = 'scale(1)';
+            });
+        }
+
+        // تحميل متدرج للعناصر
+        const observerOptions = {
+            threshold: 0.1,
+            rootMargin: '0px 0px -50px 0px'
+        };
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.style.animationPlayState = 'running';
+                }
+            });
+        }, observerOptions);
+
+        document.querySelectorAll('.about-title, .about-lead, .about-description, .feature-badge, .about-image').forEach(el => {
+            observer.observe(el);
+        });
+
+        // RTL التحقق من اللغة وتطبيق
+        const isRTL = document.querySelector('.about-section').classList.contains('rtl-mode');
+
+        if (isRTL) {
+            // إضافة أي تحسينات إضافية للغة العربية
+            document.querySelector('.about-section').style.fontFamily = "'Segoe UI', 'Arabic Typesetting', 'Traditional Arabic', Tahoma, sans-serif";
+        }
+    });
+</script>

@@ -1,0 +1,167 @@
+﻿@using ARID.Models
+@using ARID_Foundation_MVC.Services
+@model SectionContentDto
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
+
+@{
+    ViewData["Title"] = "Add New Content";
+    var isRTL = Context.Items["IsRTL"] as bool? ?? false;
+    var sectionId = ViewContext.HttpContext.Request.Query["sectionId"];
+}
+
+<div class="admin-container">
+    <div class="admin-header">
+        <h1 class="admin-title">
+            <i class="bi bi-plus-circle"></i> Add New Content
+        </h1>
+        <p class="admin-subtitle">Add new content to the section</p>
+    </div>
+
+    <div class="form-container">
+        <form asp-action="CreateContent" method="post" class="content-form" enctype="multipart/form-data">
+            @Html.AntiForgeryToken()
+
+            <input type="hidden" asp-for="SectionId" value="@sectionId" />
+
+            <div class="form-card">
+                <div class="card-header">
+                    <h3>Content Information</h3>
+                </div>
+                <div class="card-body">
+                    <div class="form-group">
+                        <label asp-for="Subject" class="form-label">Subject *</label>
+                        <input asp-for="Subject" class="form-control" placeholder="Enter content subject" />
+                        <span asp-validation-for="Subject" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Description" class="form-label">Description</label>
+                        <textarea asp-for="Description" class="form-control" rows="3" placeholder="Enter content description"></textarea>
+                        <span asp-validation-for="Description" class="text-danger"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="Content" class="form-label">Content</label>
+                        <textarea asp-for="Content" class="form-control" rows="6" placeholder="Enter main content (HTML supported)"></textarea>
+                        <span asp-validation-for="Content" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="Image" class="form-label">Image URL</label>
+                                <input asp-for="Image" class="form-control" placeholder="Enter image URL" />
+                                <span asp-validation-for="Image" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="Url" class="form-label">Link URL</label>
+                                <input asp-for="Url" class="form-control" placeholder="Enter link URL" />
+                                <span asp-validation-for="Url" class="text-danger"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                      @*   <div class="col-md-4">
+                            <div class="form-group">
+                                <label asp-for="Order" class="form-label">Display Order</label>
+                                <input asp-for="Order" type="number" class="form-control" value="0" />
+                                <span asp-validation-for="Order" class="text-danger"></span>
+                                <small class="form-text text-muted">Lower numbers appear first</small>
+                            </div>
+                        </div> *@
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <label asp-for="LanguageId" class="form-label">Language</label>
+                                <select asp-for="LanguageId" class="form-select">
+                                    <option value="">Select Language (Optional)</option>
+                                    <option value="1">English</option>
+                                    <option value="2">Arabic</option>
+                                </select>
+                                <span asp-validation-for="LanguageId" class="text-danger"></span>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-group">
+                                <div class="form-check form-switch mt-4">
+                                    <input asp-for="IsActive" class="form-check-input" checked />
+                                    <label asp-for="IsActive" class="form-check-label">Active</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-purple-glow">
+                    <i class="bi bi-check-circle"></i> Create Content
+                </button>
+                <a asp-action="SectionContents" asp-route-id="@sectionId" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .content-form .form-control,
+        .content-form .form-select {
+            border-radius: 10px;
+            border: 2px solid #e9ecef;
+            padding: 12px 15px;
+            transition: all 0.3s ease;
+        }
+
+            .content-form .form-control:focus,
+            .content-form .form-select:focus {
+                border-color: #6f42c1;
+                box-shadow: 0 0 0 3px rgba(111, 66, 193, 0.1);
+            }
+
+        .content-form textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .form-check-input:checked {
+            background-color: #6f42c1;
+            border-color: #6f42c1;
+        }
+    </style>
+}
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // تحسين تجربة المستخدم للنماذج
+            const form = document.querySelector('.content-form');
+            const inputs = form.querySelectorAll('input, textarea, select');
+
+            inputs.forEach(input => {
+                input.addEventListener('blur', function() {
+                    if (this.value.trim() !== '') {
+                        this.classList.add('is-valid');
+                    } else {
+                        this.classList.remove('is-valid');
+                    }
+                });
+            });
+
+            // التأكد من أن sectionId موجود
+            const sectionIdInput = document.getElementById('SectionId');
+            if (!sectionIdInput.value) {
+                const urlParams = new URLSearchParams(window.location.search);
+                const sectionId = urlParams.get('sectionId');
+                if (sectionId) {
+                    sectionIdInput.value = sectionId;
+                }
+            }
+        });
+    </script>
+}

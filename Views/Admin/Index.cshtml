@@ -1,0 +1,189 @@
+﻿@using ARID_Foundation_MVC.Services
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IViewLocalizer Localizer
+@{
+    ViewData["Title"] = "Admin Dashboard";
+    var isRTL = Context.Items["IsRTL"] as bool? ?? false;
+}
+
+<div class="admin-container">
+    <div class="admin-header">
+        <h1 class="admin-title">
+            <i class="bi bi-speedometer2"></i> Admin Dashboard
+        </h1>
+        <p class="admin-subtitle">Manage your website sections and content</p>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row stats-row">
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-icon total-sections">
+                    <i class="bi bi-collection"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="totalSections">0</h3>
+                    <p>Total Sections</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-icon menu-sections">
+                    <i class="bi bi-list-ul"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="menuSections">0</h3>
+                    <p>Menu Sections</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-icon home-sections">
+                    <i class="bi bi-house"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="homeSections">0</h3>
+                    <p>Homepage Sections</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-xl-3 col-md-6">
+            <div class="stat-card">
+                <div class="stat-icon footer-sections">
+                    <i class="bi bi-window"></i>
+                </div>
+                <div class="stat-info">
+                    <h3 id="footerSections">0</h3>
+                    <p>Footer Sections</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Actions -->
+    <div class="row quick-actions-row">
+        <div class="col-12">
+            <div class="quick-actions-card">
+                <h3>Quick Actions</h3>
+                <div class="actions-grid">
+                    <a asp-action="CreateSection" class="action-card">
+                        <div class="action-icon">
+                            <i class="bi bi-plus-circle"></i>
+                        </div>
+                        <div class="action-text">
+                            <h4>Add New Section</h4>
+                            <p>Create a new content section</p>
+                        </div>
+                    </a>
+                    <a asp-action="Sections" class="action-card">
+                        <div class="action-icon">
+                            <i class="bi bi-list-check"></i>
+                        </div>
+                        <div class="action-text">
+                            <h4>Manage Sections</h4>
+                            <p>View and edit all sections</p>
+                        </div>
+                    </a>
+                    <a href="#" class="action-card">
+                        <div class="action-icon">
+                            <i class="bi bi-images"></i>
+                        </div>
+                        <div class="action-text">
+                            <h4>Media Library</h4>
+                            <p>Manage images and files</p>
+                        </div>
+                    </a>
+                    <a href="#" class="action-card">
+                        <div class="action-icon">
+                            <i class="bi bi-gear"></i>
+                        </div>
+                        <div class="action-text">
+                            <h4>Settings</h4>
+                            <p>Website configuration</p>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Sections -->
+    <div class="row recent-sections-row">
+        <div class="col-12">
+            <div class="recent-sections-card">
+                <div class="card-header">
+                    <h3>Recent Sections</h3>
+                    <a asp-action="Sections" class="btn btn-outline-purple">View All</a>
+                </div>
+                <div class="card-body">
+                    <div id="recentSections" class="recent-sections-list">
+                        <!-- سيتم ملؤها بالجافاسكريبت -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function() {
+            loadSectionSummary();
+        });
+
+        function loadSectionSummary() {
+            $.ajax({
+                url: '@Url.Action("GetSectionSummary", "Admin")',
+                type: 'GET',
+                success: function(data) {
+                    updateStatistics(data);
+                    updateRecentSections(data);
+                },
+                error: function() {
+                    console.log('Error loading section summary');
+                }
+            });
+        }
+
+        function updateStatistics(sections) {
+            $('#totalSections').text(sections.length);
+            $('#menuSections').text(sections.filter(s => s.isMenu).length);
+            $('#homeSections').text(sections.filter(s => s.isHomePage).length);
+            $('#footerSections').text(sections.filter(s => s.isFooter).length);
+        }
+
+        function updateRecentSections(sections) {
+            const recentSections = sections.slice(0, 5);
+            const container = $('#recentSections');
+
+            if (recentSections.length === 0) {
+                container.html('<p class="text-muted">No sections found</p>');
+                return;
+            }
+
+            let html = '';
+            recentSections.forEach(section => {
+                html += `
+                    <div class="recent-section-item">
+                        <div class="section-info">
+                            <h5>${section.name}</h5>
+                            <span class="section-badge index">Index: ${section.indx}</span>
+                            ${section.isMenu ? '<span class="section-badge menu">Menu</span>' : ''}
+                            ${section.isHomePage ? '<span class="section-badge home">Home</span>' : ''}
+                            ${section.isFooter ? '<span class="section-badge footer">Footer</span>' : ''}
+                        </div>
+                        <div class="section-actions">
+                            <a href="/Admin/SectionContents/${section.id}" class="btn btn-sm btn-outline-purple">
+                                <i class="bi bi-eye"></i> View
+                            </a>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.html(html);
+        }
+    </script>
+}

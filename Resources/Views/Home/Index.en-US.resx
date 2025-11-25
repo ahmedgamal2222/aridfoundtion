@@ -1,0 +1,43 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+
+  <data name="BUTTONREADMORE" xml:space="preserve">
+    <value>Read More</value>
+  </data>
+  <data name="FEATURES_TITLE" xml:space="preserve">
+    <value>Our Features</value>
+  </data>
+  <data name="FEATURES_SUBTITLE" xml:space="preserve">
+    <value>Discover what makes us unique</value>
+  </data>
+  <data name="FEATURE_FAST_TITLE" xml:space="preserve">
+    <value>Fast &amp; Efficient</value>
+  </data>
+  <data name="FEATURE_FAST_DESC" xml:space="preserve">
+    <value>Lightning-fast performance with optimized efficiency</value>
+  </data>
+  <data name="FEATURE_SECURE_TITLE" xml:space="preserve">
+    <value>Secure &amp; Reliable</value>
+  </data>
+  <data name="FEATURE_SECURE_DESC" xml:space="preserve">
+    <value>Enterprise-grade security with 99.9% uptime</value>
+  </data>
+  <data name="FEATURE_GLOBAL_TITLE" xml:space="preserve">
+    <value>Global Support</value>
+  </data>
+  <data name="FEATURE_GLOBAL_DESC" xml:space="preserve">
+    <value>Multi-language support for global audience</value>
+  </data>
+</root>

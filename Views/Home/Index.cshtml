@@ -1,0 +1,835 @@
+﻿@using ARID_Foundation_MVC.Models
+@using ARID_Foundation_MVC.Services
+@using ARID.Models
+@using Microsoft.AspNetCore.Mvc.Localization
+
+@model HomeViewModel
+@inject IViewLocalizer Localizer
+@{
+    var currentCulture = System.Globalization.CultureInfo.CurrentCulture.Name;
+    var isRTL = currentCulture.StartsWith("ar");
+    var isAdmin = User.IsInRole("Admin");
+}
+<!-- 🔹 HERO SECTIONS -->
+@if (Model.HeroSections?.Any() == true)
+{
+    foreach (var sec in Model.HeroSections)
+    {
+        <section class="hero-section">
+            <div class="container">
+                <div class="row align-items-center">
+                    <div class="col-lg-6">
+                        <h1 class="hero-title">@sec.Name</h1>
+                        @foreach (var content in sec.Contents)
+                        {
+                            <p class="hero-description">@content.Description</p>
+                            @if (!string.IsNullOrEmpty(content.Url))
+                            {
+                                <a href="@content.Url" class="btn btn-primary btn-glow">
+                                    <i class="bi bi-arrow-right"></i> @Localizer["BUTTONREADMORE"]
+                                </a>
+                            }
+                        }
+                    </div>
+                    <div class="col-lg-6">
+                        @foreach (var content in sec.Contents)
+                        {
+                            if (!string.IsNullOrEmpty(content.Image))
+                            {
+                                <img src="@content.Image" alt="@content.Subject" class="hero-image img-fluid">
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+        </section>
+    }
+}
+
+<!-- 🔹 FEATURES -->
+<section id="features" class="features-section @(isRTL ? "rtl-mode" : "")">
+    <div class="container text-center">
+        <h2 class="section-title">@Localizer["FEATURES_TITLE"]</h2>
+        <p class="section-subtitle">@Localizer["FEATURES_SUBTITLE"]</p>
+        <div class="row">
+            <div class="col-md-4 feature-item">
+                <div class="feature-icon"><i class="bi bi-lightning-charge"></i></div>
+                <h3>@Localizer["FEATURE_FAST_TITLE"]</h3>
+                <p>@Localizer["FEATURE_FAST_DESC"]</p>
+            </div>
+            <div class="col-md-4 feature-item">
+                <div class="feature-icon"><i class="bi bi-shield-check"></i></div>
+                <h3>@Localizer["FEATURE_SECURE_TITLE"]</h3>
+                <p>@Localizer["FEATURE_SECURE_DESC"]</p>
+            </div>
+            <div class="col-md-4 feature-item">
+                <div class="feature-icon"><i class="bi bi-globe2"></i></div>
+                <h3>@Localizer["FEATURE_GLOBAL_TITLE"]</h3>
+                <p>@Localizer["FEATURE_GLOBAL_DESC"]</p>
+            </div>
+        </div>
+    </div>
+</section>
+</section>
+
+<!-- 🔹 SLIDER SECTIONS -->
+@if (Model.SliderSections?.Any() == true)
+{
+    foreach (var sec in Model.SliderSections)
+    {
+        <section class="slider-section">
+            <div class="container">
+                <h2 class="section-title text-center">@sec.Name</h2>
+
+                <div id="carousel-@sec.Id" class="carousel slide" data-bs-ride="carousel">
+                    <div class="carousel-inner">
+                        @for (int i = 0; i < sec.Contents.Count; i++)
+                        {
+                            var content = sec.Contents[i];
+                            <div class="carousel-item @(i == 0 ? "active" : "")">
+                                <div class="row align-items-center">
+                                    <div class="col-md-6">
+                                        <h3>@content.Subject</h3>
+                                        <p>@content.Description</p>
+                                        @if (!string.IsNullOrEmpty(content.Url))
+                                        {
+                                            <div class="slider-button-container">
+                                                <a href="@content.Url" class="btn btn-slider">
+                                                    <i class="bi bi-arrow-right-circle"></i> @Localizer["BUTTONREADMORE"]
+                                                </a>
+                                            </div>
+                                        }
+                                    </div>
+                                    <div class="col-md-6">
+                                        @if (!string.IsNullOrEmpty(content.Image))
+                                        {
+                                            <img src="@content.Image" class="slider-image img-fluid rounded">
+                                        }
+                                    </div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <button class="carousel-control-prev" type="button" data-bs-target="#carousel-@sec.Id" data-bs-slide="prev">
+                        <span class="carousel-control-prev-icon"></span>
+                    </button>
+                    <button class="carousel-control-next" type="button" data-bs-target="#carousel-@sec.Id" data-bs-slide="next">
+                        <span class="carousel-control-next-icon"></span>
+                    </button>
+                </div>
+            </div>
+        </section>
+    }
+}
+
+<!-- 🔹 LIST SECTIONS -->
+@foreach (var sec in Model.ListSections)
+{
+    // تحديد عدد الأعمدة حسب نوع السكشن
+    var columnClass = sec.ViewType switch
+    {
+        ARID.Models.ViewType.List3Items => "col-md-4", // 3 عناصر في الصف
+        ARID.Models.ViewType.List4Items => "col-md-3", // 4 عناصر في الصف
+        _ => "col-md-4"
+    };
+
+    <section class="list-section @(sec.ViewType.ToString().ToLower())">
+        <div class="container">
+            <h2 class="section-title text-center">@sec.Name</h2>
+
+            @if (sec.Contents?.Any() == true)
+            {
+                <div class="row">
+                    @foreach (var content in sec.Contents.OrderBy(c => c.Order))
+                    {
+                        <div class="@columnClass mb-4">
+                            <div class="card h-100 shadow-hover list-card">
+                                @if (!string.IsNullOrEmpty(content.Image))
+                                {
+                                    <img src="@content.Image" class="card-img-top list-image" alt="@content.Subject">
+                                }
+
+                                <div class="card-body text-center">
+                                    <h5 class="card-title">@content.Subject</h5>
+                                    <p class="card-text">@content.Description</p>
+                                </div>
+
+                                @if (!string.IsNullOrEmpty(content.Url))
+                                {
+                                    <div class="card-footer text-center">
+                                        <a href="@content.Url" class="btn btn-purple btn-sm">
+                                            @Localizer.GetString("BUTTONREADMORE")
+                                        </a>
+                                    </div>
+                                }
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </section>
+}
+
+
+<!-- 🔹 VIDEO SECTIONS -->
+@foreach (var sec in Model.VideoSections)
+{
+    if (sec.Contents?.Any() == true)
+    {
+        <section class="video-section">
+            <div class="container">
+                <h2 class="section-title text-center">@sec.Name</h2>
+                <div class="row justify-content-center">
+                    @foreach (var content in sec.Contents)
+                    {
+                        string videoUrl = content.Url;
+                        if (videoUrl.Contains("shorts/"))
+                            videoUrl = $"https://www.youtube.com/embed/{videoUrl.Split("shorts/").Last()}";
+                        else if (videoUrl.Contains("watch?v="))
+                            videoUrl = $"https://www.youtube.com/embed/{videoUrl.Split("watch?v=").Last()}";
+                        else if (videoUrl.Contains("youtu.be/"))
+                            videoUrl = $"https://www.youtube.com/embed/{videoUrl.Split("youtu.be/").Last()}";
+
+                        <div class="col-md-6 mb-4">
+                            <div class="video-container">
+                                <iframe src="@videoUrl" frameborder="0" allowfullscreen></iframe>
+                                <p class="mt-3">@content.Description</p>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </section>
+    }
+}
+
+<!-- 🔹 SCROLL SECTIONS -->
+@foreach (var sec in Model.ScrollSections)
+{
+    <section class="scroll-section @(sec.ViewType.ToString().ToLower())">
+        <div class="container">
+            <h2 class="section-title text-center">@sec.Name</h2>
+
+            @if (sec.Contents?.Any() == true)
+            {
+                // نختار نوع السكرول حسب ViewType
+                string scrollClass = sec.ViewType switch
+                {
+                    ARID.Models.ViewType.AutoScroll => "auto-scroll",
+                    ARID.Models.ViewType.ArrowScroll => "arrow-scroll",
+                    ARID.Models.ViewType.FixedScroll => "fixed-scroll",
+                    _ => ""
+                };
+
+                <div class="scroll-content @scrollClass">
+                    @foreach (var content in sec.Contents.OrderBy(c => c.Order))
+                    {
+                        <div class="scroll-item">
+                            @if (!string.IsNullOrEmpty(content.Image))
+                            {
+                                <img src="@content.Image" alt="@content.Subject" class="scroll-image" />
+                            }
+                            <h4>@content.Subject</h4>
+                            <p>@content.Description</p>
+                        </div>
+                    }
+                </div>
+
+                // ✅ لو النوع ArrowScroll نضيف الأسهم للتنقل
+                if (sec.ViewType == ARID.Models.ViewType.ArrowScroll)
+                {
+                    <button class="scroll-arrow left" onclick="scrollLeft(this)">&#10094;</button>
+                    <button class="scroll-arrow right" onclick="scrollRight(this)">&#10095;</button>
+                }
+            }
+        </div>
+    </section>
+}
+
+
+@section Styles {
+    <style>
+        /* 🔹 إضافة هوامش علوية لجميع السكاشن لمنع التداخل مع الـ Navbar */
+        .hero-section {
+            margin-top: 80px; /* هامش علوي إضافي */
+        }
+
+        .features-section,
+        .slider-section,
+        .list-section,
+        .video-section,
+        .scroll-section {
+            margin-top: 40px; /* هامش علوي معتدل */
+        }
+
+        /* 🔹 تحسينات زر السلايدر */
+        .slider-button-container {
+            margin-top: 30px; /* إضافة مسافة فوق الزر */
+            padding-top: 15px;
+        }
+
+        .btn-slider {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: linear-gradient(90deg, #7b2cbf, #9d4edd);
+            color: #fff;
+            font-weight: 600;
+            padding: 12px 28px;
+            border: none;
+            border-radius: 30px;
+            text-decoration: none;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(123, 44, 191, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-slider::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn-slider:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(123, 44, 191, 0.6);
+            color: #fff;
+        }
+
+        .btn-slider:hover::before {
+            left: 100%;
+        }
+
+        .btn-slider i {
+            font-size: 1.2rem;
+            transition: transform 0.3s ease;
+        }
+
+        .btn-slider:hover i {
+            transform: translateX(4px);
+        }
+
+        /* 🔹 تحسينات النصوص في السلايدر */
+        .slider-section h3 {
+            color: #3c1361;
+            font-weight: 700;
+            margin-bottom: 50px;
+            font-size: 1.8rem;
+        }
+
+        .slider-section p {
+            color: #555;
+            font-size: 1.05rem;
+            margin-bottom: 80px;
+            line-height: 1.6;
+        }
+
+        /* ===== SCROLL SECTION ===== */
+        .scroll-section {
+            padding: 60px 0;
+            position: relative;
+        }
+
+        .scroll-content {
+            display: flex;
+            gap: 20px;
+            overflow-x: auto;
+            scroll-behavior: smooth;
+            padding: 10px;
+        }
+
+        /* ✅ AutoScroll */
+        .auto-scroll {
+            animation: auto-scroll 30s linear infinite;
+        }
+
+        @@keyframes auto-scroll {
+            from {
+                transform: translateX(0);
+            }
+            to {
+                transform: translateX(-50%);
+            }
+        }
+
+        /* ✅ ArrowScroll */
+        .arrow-scroll {
+            scroll-snap-type: x mandatory;
+        }
+
+        .scroll-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(0,0,0,0.6);
+            color: #fff;
+            border: none;
+            padding: 12px;
+            cursor: pointer;
+            border-radius: 50%;
+            z-index: 10;
+        }
+
+        .scroll-arrow.left {
+            left: 10px;
+        }
+
+        .scroll-arrow.right {
+            right: 10px;
+        }
+
+        .scroll-item {
+            flex: 0 0 auto;
+            width: 300px;
+            scroll-snap-align: start;
+            background: #fff;
+            border-radius: 15px;
+            padding: 15px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            text-align: center;
+        }
+
+        .scroll-image {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        /* ✅ FixedScroll */
+        .fixed-scroll {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            overflow: visible !important;
+        }
+
+        /* 🌈 General Styles */
+        body {
+            font-family: "Poppins", "Cairo", sans-serif;
+            background-color: #f9f9f9;
+            color: #333;
+            overflow-x: hidden;
+        }
+
+        section {
+            padding: 80px 0;
+        }
+
+        .section-title {
+            font-weight: 700;
+            font-size: 2.2rem;
+            margin-bottom: 40px;
+            color: #2b2b2b;
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-title::after {
+            content: "";
+            display: block;
+            width: 60px;
+            height: 4px;
+            background: linear-gradient(90deg, #6a11cb, #2575fc);
+            margin: 12px auto 0;
+            border-radius: 2px;
+        }
+
+        /* 🌟 HERO SECTION */
+        .hero-section {
+            background: linear-gradient(135deg, #eef2ff 0%, #ffffff 100%);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-section .hero-title {
+            font-size: 2.8rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #1a1a1a;
+        }
+
+        .hero-section .hero-description {
+            font-size: 1.1rem;
+            color: #555;
+            margin-bottom: 25px;
+        }
+
+        .hero-section .btn-glow {
+            background: linear-gradient(90deg, #6a11cb, #2575fc);
+            color: #fff;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            box-shadow: 0 0 10px rgba(101, 70, 255, 0.4);
+            transition: 0.3s;
+        }
+
+        .hero-section .btn-glow:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 0 20px rgba(101, 70, 255, 0.6);
+        }
+
+        .hero-section .hero-image {
+            border-radius: 25px;
+            transition: 0.4s ease;
+        }
+
+        .hero-section .hero-image:hover {
+            transform: scale(1.03);
+        }
+
+        .features-section {
+            background-color: #fff;
+        }
+
+        .feature-item {
+            padding: 30px 20px;
+            background: #f8f9ff;
+            border-radius: 20px;
+            transition: 0.4s ease;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+
+            .feature-item:hover {
+                transform: translateY(-6px);
+                box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            color: #6a11cb;
+            margin-bottom: 15px;
+        }
+
+        /* ⚡ FEATURES SECTION */
+        .features-section {
+            background-color: #fff;
+        }
+
+        .feature-item {
+            padding: 30px 20px;
+            background: #f8f9ff;
+            border-radius: 20px;
+            transition: 0.4s ease;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.05);
+        }
+
+        .feature-item:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .feature-icon {
+            font-size: 2.5rem;
+            color: #6a11cb;
+            margin-bottom: 15px;
+        }
+
+        /* 🎠 SLIDER SECTION */
+        .slider-section {
+            background: linear-gradient(180deg, #ffffff, #f0f4ff);
+        }
+
+        .slider-image {
+            border-radius: 20px;
+            width: 100%;
+            transition: 0.3s ease;
+        }
+
+        .slider-image:hover {
+            transform: scale(1.02);
+        }
+
+        .carousel-control-prev-icon,
+        .carousel-control-next-icon {
+            filter: invert(1);
+        }
+
+        /* 🧾 LIST SECTION */
+        .list-section .card {
+            border: none;
+            border-radius: 15px;
+            overflow: hidden;
+            transition: 0.3s;
+            background: #fff;
+        }
+
+        .list-section .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .list-section .card-body h5 {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .list-section .btn-purple {
+            background: linear-gradient(90deg, #6a11cb, #2575fc);
+            color: #fff;
+            border: none;
+            border-radius: 30px;
+            padding: 8px 18px;
+            transition: 0.3s;
+        }
+
+        .list-section .btn-purple:hover {
+            opacity: 0.85;
+        }
+
+        /* 🎬 VIDEO SECTION */
+        .video-section {
+            background-color: #fff;
+        }
+
+        .video-container {
+            position: relative;
+            overflow: hidden;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.08);
+        }
+
+        .video-container iframe {
+            width: 100%;
+            height: 320px;
+            border: none;
+            border-radius: 15px;
+        }
+
+        .video-container p {
+            font-size: 0.95rem;
+            color: #555;
+        }
+
+        /* 🧭 SCROLL SECTION */
+        .scroll-section {
+            background: linear-gradient(180deg, #f9f9f9, #ffffff);
+        }
+
+        .scroll-content {
+            display: flex;
+            overflow-x: auto;
+            gap: 25px;
+            padding: 20px 0;
+            scroll-behavior: smooth;
+        }
+
+        .scroll-content::-webkit-scrollbar {
+            height: 10px;
+        }
+
+        .scroll-content::-webkit-scrollbar-thumb {
+            background: linear-gradient(90deg, #6a11cb, #2575fc);
+            border-radius: 5px;
+        }
+
+        .scroll-item {
+            flex: 0 0 280px;
+            background: #fff;
+            padding: 20px;
+            border-radius: 20px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+            transition: 0.3s;
+        }
+
+        .scroll-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .scroll-item img {
+            border-radius: 15px;
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            margin-top: 10px;
+        }
+
+        /* 📱 Responsive */
+        @@media (max-width: 768px) {
+            .hero-section .hero-title {
+                font-size: 2rem;
+            }
+
+            .hero-section .hero-image {
+                margin-top: 20px;
+            }
+
+            .scroll-item {
+                flex: 0 0 240px;
+            }
+
+            .video-container iframe {
+                height: 240px;
+            }
+
+            /* هوامش أقل في الشاشات الصغيرة */
+            .hero-section {
+                margin-top: 60px;
+            }
+
+            .features-section,
+            .slider-section,
+            .list-section,
+            .video-section,
+            .scroll-section {
+                margin-top: 30px;
+            }
+        }
+
+        .list-section {
+            padding: 60px 0;
+        }
+
+        .list-section .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 40px;
+            color: #3c1361;
+        }
+
+        .list-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border-radius: 15px;
+            overflow: hidden;
+        }
+
+        .list-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        .list-image {
+            height: 220px;
+            object-fit: cover;
+            border-bottom: 3px solid #9d4edd;
+        }
+
+        .card-body h5 {
+            color: #3c1361;
+            font-weight: 600;
+        }
+
+        .card-text {
+            color: #555;
+        }
+
+        .btn-purple {
+            background-color: #7b2cbf;
+            color: #fff;
+            border-radius: 20px;
+            padding: 6px 20px;
+            transition: background 0.3s ease;
+        }
+
+        .btn-purple:hover {
+            background-color: #5a189a;
+            color: #fff;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script>
+        function scrollLeft(btn) {
+            const container = btn.parentElement.querySelector('.scroll-content');
+            container.scrollBy({ left: -300, behavior: 'smooth' });
+        }
+
+        function scrollRight(btn) {
+            const container = btn.parentElement.querySelector('.scroll-content');
+            container.scrollBy({ left: 300, behavior: 'smooth' });
+        }
+    </script>
+
+    <script>
+        // Initialize carousel
+        document.addEventListener('DOMContentLoaded', function() {
+            // Hero section carousel
+            const carousel = new bootstrap.Carousel('#sectionCarousel', {
+                interval: 5000,
+                wrap: true
+            });
+
+            // Smooth scrolling for anchor links
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    const target = document.querySelector(this.getAttribute('href'));
+                    if (target) {
+                        target.scrollIntoView({
+                            behavior: 'smooth',
+                            block: 'start'
+                        });
+                    }
+                });
+            });
+
+            // Animation on scroll
+            const animateOnScroll = function() {
+                const elements = document.querySelectorAll('.feature-item, .card, .stat-item');
+                
+                elements.forEach(element => {
+                    const elementTop = element.getBoundingClientRect().top;
+                    const elementVisible = 150;
+                    
+                    if (elementTop < window.innerHeight - elementVisible) {
+                        element.classList.add('animate__animated', 'animate__fadeInUp');
+                    }
+                });
+            };
+
+            // Initial check
+            animateOnScroll();
+
+            // Check on scroll
+            window.addEventListener('scroll', animateOnScroll);
+        });
+
+        // Stats counter animation
+        function animateStats() {
+            const statNumbers = document.querySelectorAll('.stat-number');
+            
+            statNumbers.forEach(stat => {
+                const target = parseInt(stat.textContent);
+                let current = 0;
+                const increment = target / 100;
+                const timer = setInterval(() => {
+                    current += increment;
+                    if (current >= target) {
+                        current = target;
+                        clearInterval(timer);
+                    }
+                    stat.textContent = Math.floor(current) + '+';
+                }, 20);
+            });
+        }
+
+        // Intersection Observer for stats animation
+        const statsObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    animateStats();
+                    statsObserver.unobserve(entry.target);
+                }
+            });
+        });
+
+        // Observe stats section
+        const statsSection = document.querySelector('.stats-section');
+        if (statsSection) {
+            statsObserver.observe(statsSection);
+        }
+    </script>
+}

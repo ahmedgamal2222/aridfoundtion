@@ -1,0 +1,107 @@
+﻿@using Microsoft.AspNetCore.Mvc.Localization
+@model ARID.Models.SectionDto
+@inject IViewLocalizer Localizer
+
+@{
+    ViewData["Title"] = Model.Name;
+    var currentCulture = System.Globalization.CultureInfo.CurrentCulture.Name;
+    var isRTL = currentCulture.StartsWith("ar");
+    var isAdmin = User.IsInRole("Admin");
+    var rtl = System.Threading.Thread.CurrentThread.CurrentCulture.TextInfo.IsRightToLeft;
+}
+
+<section class="section-wrapper container py-5">
+    <h1 class="section-title text-center mb-4">@Model.Name</h1>
+
+    <div class="row g-4">
+        @foreach (var content in Model.Contents.OrderBy(c => c.Order))
+        {
+            <div class="col-12 col-md-6 col-lg-4">
+                <div class="card section-card h-100 shadow-sm">
+                    @if (!string.IsNullOrEmpty(content.Image))
+                    {
+                        <img src="@content.Image" class="card-img-top" alt="@content.Subject" />
+                    }
+
+                    <div class="card-body">
+                        <h5 class="card-title">@content.Subject</h5>
+
+                        @if (!string.IsNullOrEmpty(content.Description))
+                        {
+                            <p class="card-text text-muted">@content.Description</p>
+                        }
+
+                        @if (!string.IsNullOrEmpty(content.Url))
+                        {
+                            <a href="@content.Url" class="btn btn-outline-primary mt-2" target="_blank">
+                                @Localizer["ReadMore"]
+                            </a>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<style>
+    /* التصميم الأساسي */
+    .section-wrapper {
+        max-width: 1300px;
+    }
+
+    .section-title {
+        font-weight: 700;
+        color: #222;
+        position: relative;
+        display: inline-block;
+        padding-bottom: .4rem;
+    }
+
+        .section-title::after {
+            content: '';
+            width: 60%;
+            height: 3px;
+            background-color: var(--bs-primary);
+            position: absolute;
+            bottom: 0;
+            left: 20%;
+            border-radius: 3px;
+        }
+
+    .section-card {
+        border: none;
+        border-radius: 1rem;
+        overflow: hidden;
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        background: #fff;
+    }
+
+        .section-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .section-card img {
+            height: 220px;
+            object-fit: cover;
+        }
+
+        .section-card .card-body {
+            direction: @(rtl ? "rtl" : "ltr");
+            text-align: @(rtl ? "right" : "left");
+        }
+
+    /* تحسين التجاوب */
+    @@media (min-width: 992px) {
+        .section-card img {
+            height: 250px;
+        }
+    }
+
+  @@media (max-width: 576px) {
+        .section-card img {
+            height: 180px;
+        }
+    }
+</style>

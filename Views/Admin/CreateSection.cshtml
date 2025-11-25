@@ -1,0 +1,112 @@
+﻿@using ARID.Models
+@using ARID_Foundation_MVC.Services
+@model SectionDto
+@inject IViewLocalizer Localizer
+@using Microsoft.AspNetCore.Mvc.Localization
+
+@{
+    ViewData["Title"] = "Create New Section";
+    var isRTL = Context.Items["IsRTL"] as bool? ?? false;
+}
+
+<div class="admin-container">
+    <div class="admin-header">
+        <h1 class="admin-title">
+            <i class="bi bi-plus-circle"></i> Create New Section
+        </h1>
+        <p class="admin-subtitle">Add a new content section to your website</p>
+    </div>
+
+    <div class="form-container">
+        <form asp-action="CreateSection" method="post" class="section-form">
+            @Html.AntiForgeryToken()
+
+            <div class="form-card">
+                <div class="card-header">
+                    <h3>Section Information</h3>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="Name" class="form-label">Section Name *</label>
+                                <input asp-for="Name" class="form-control" placeholder="Enter section name" />
+                                <span asp-validation-for="Name" class="text-danger"></span>
+                            </div>
+                        </div>
+                    @*     <div class="col-md-6">
+                            <div class="form-group">
+                                <label asp-for="Indx" class="form-label">Display Order *</label>
+                                <input asp-for="Indx" type="number" class="form-control" value="0" />
+                                <span asp-validation-for="Indx" class="text-danger"></span>
+                                <small class="form-text text-muted">Lower numbers appear first</small>
+                            </div>
+                        </div> *@
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="ViewType" class="form-label">View Type *</label>
+                        <select asp-for="ViewType" class="form-select" asp-items="Html.GetEnumSelectList<ViewType>()">
+                            <option value="">Select View Type</option>
+                        </select>
+                        <span asp-validation-for="ViewType" class="text-danger"></span>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-4">
+                            <div class="form-check form-switch">
+                                <input asp-for="IsMenu" class="form-check-input" />
+                                <label asp-for="IsMenu" class="form-check-label">Show in Menu</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-check form-switch">
+                                <input asp-for="IsHomePage" class="form-check-input" />
+                                <label asp-for="IsHomePage" class="form-check-label">Show on Homepage</label>
+                            </div>
+                        </div>
+                        <div class="col-md-4">
+                            <div class="form-check form-switch">
+                                <input asp-for="IsFooter" class="form-check-input" />
+                                <label asp-for="IsFooter" class="form-check-label">Show in Footer</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label asp-for="LanguageId" class="form-label">Language</label>
+                        <select asp-for="LanguageId" class="form-select">
+                            <option value="">Select Language (Optional)</option>
+                            <option value="1">English (الإنجليزية)</option>
+                            <option value="2">Arabic (العربية)</option>
+                            <option value="3">Turkish (التركية)</option>
+                            <option value="4">French (الفرنسية)</option>
+                            <option value="5">German (الألمانية)</option>
+                            <option value="6">Spanish (الإسبانية)</option>
+                            <option value="7">Italian (الإيطالية)</option>
+                            <option value="8">Russian (الروسية)</option>
+                            <option value="9">Chinese (الصينية)</option>
+                            <option value="10">Japanese (اليابانية)</option>
+                            <option value="11">Urdu (الأردية)</option>
+                            <option value="12">Indonesian (الإندونيسية)</option>
+                            <option value="13">Malay (الماليزية)</option>
+                            <option value="14">Hindi (الهندية)</option>
+                            <option value="15">Kurdish (الكردية)</option>
+                        </select>
+                        <span asp-validation-for="LanguageId" class="text-danger"></span>
+                    </div>
+
+
+            <div class="form-actions">
+                <button type="submit" class="btn btn-purple-glow">
+                    <i class="bi bi-check-circle"></i> Create Section
+                </button>
+                <a asp-action="Sections" class="btn btn-outline-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,98 @@
+﻿@using ARID.Models
+@using ARID_Foundation_MVC.Services
+@model List<LanguageDto>
+@inject ILocalizationService Localizer
+
+@{
+    var currentLanguage = ViewBag.CurrentLanguage as LanguageDto;
+    var variant = ViewBag.Variant as string ?? "default";
+    var isRTL = Context.Items["IsRTL"] as bool? ?? false;
+}
+
+@if (variant == "footer")
+{
+    <!-- Footer Language Selector -->
+    <div class="footer-language-selector">
+        <div class="dropdown">
+            <button class="btn btn-outline-light btn-sm dropdown-toggle"
+                    type="button"
+                    data-bs-toggle="dropdown"
+                    aria-expanded="false">
+                data-bs-toggle="dropdown" aria-expanded="false">
+                @if (currentLanguage != null)
+                {
+                    <span>@currentLanguage.Flag @currentLanguage.Name</span>
+                }
+            </button>
+            <ul class="dropdown-menu show-on-hover dropdown-menu-end">
+                @foreach (var lang in Model)
+                {
+                    <li>
+                        <a class="dropdown-item @(lang.Code == currentLanguage?.Code ? "active" : "")"
+                           href="javascript:void(0);" onclick="switchLanguageTraditional('@lang.Code')">
+                            <span class="language-option">
+                                @lang.Flag
+                                <span class="language-name">@lang.Name </span>
+                                @if (lang.Code == currentLanguage?.Code)
+                                {
+                                    <i class="bi bi-check2 text-purple ms-2"></i>
+                                }
+                            </span>
+                        </a>
+                    </li>
+                }
+            </ul>
+        </div>
+    </div>
+}
+else
+{
+    <!-- Navbar Language Selector -->
+    <li class="nav-item dropdown">
+        <a class="nav-link dropdown-toggle" href="#" id="navbarLanguageDropdown"
+           role="button" data-bs-toggle="dropdown" aria-expanded="false">
+            @if (currentLanguage != null)
+            {
+                <span class="language-selector-text">
+                    @currentLanguage.Flag @currentLanguage.Name
+                </span>
+            }
+        </a>
+        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="navbarLanguageDropdown">
+            @foreach (var lang in Model)
+            {
+                <li>
+                    <a class="dropdown-item @(lang.Code == currentLanguage?.Code ? "active" : "")"
+                       href="javascript:void(0);" onclick="switchLanguage('@lang.Code')">
+                        <span class="language-option">
+                            @lang.Flag
+                            <span class="language-name">@lang.Name</span>
+                            @if (lang.Code == currentLanguage?.Code)
+                            {
+                                <i class="bi bi-check2 text-purple ms-2"></i>
+                            }
+                        </span>
+                    </a>
+                </li>
+            }
+        </ul>
+    </li>
+}
+<script>
+    function switchLanguage(code) {
+        fetch('/Localization/SetLanguage', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value
+            },
+            body: JSON.stringify({ culture: code, returnUrl: window.location.pathname })
+        })
+        .then(response => {
+            if (response.ok) {
+                location.reload();
+            }
+        })
+        .catch(error => console.error('Language switch error:', error));
+    }
+</script>
